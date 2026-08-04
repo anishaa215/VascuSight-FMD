@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.interpolate import interp1d
 from scipy.signal import savgol_filter
-from fmd_analysis import find_baseline, find_peak
+from fmd_analysis import find_baseline, find_peak, calculate_fmd
 
 # -----------------------------
 # Load Data
@@ -84,7 +84,7 @@ peak_value, peak_frame = find_peak(
 print(f"Peak Diameter : {peak_value:.4f} cm")
 print(f"Peak Frame    : {peak_frame}")
 
-fmd = ((peak_value - baseline) / baseline) * 100
+fmd = calculate_fmd(baseline, peak_value)
 
 print(f"FMD (%)       : {fmd:.2f}%")
 # -----------------------------
