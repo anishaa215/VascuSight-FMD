@@ -1,26 +1,42 @@
-from backend.services.diameter_detector import calculate_all_diameters
-from backend.services.filtering import filter_diameter
+import numpy as np
 
 
 class FMDAnalyzer:
+
     """
     Main analysis engine for Flow-Mediated Dilation.
     """
 
-    def process_video(self, video_path, roi):
+    def process_video(self, video_path, roi, px_to_cm):
         """
-        Process an ultrasound video and return filtered diameter data.
-
-        Parameters
-        ----------
-        video_path : str
-            Path to the ultrasound video.
-        roi : tuple
-            Region of interest.
-
-        Returns
-        -------
-        pd.DataFrame
-            Filtered diameter measurements.
+        Complete FMD analysis pipeline.
         """
+
+        # Step 1
+        # Open the uploaded video
+
+        # Step 2
+        # Extract diameter measurements using diameter_detector.py
+
+        # Step 3
+        # Convert diameters from pixels to centimeters
+
+        # Step 4
+        # Remove invalid measurements
+
+        # Step 5
+        # Filter the diameter signal
+
+        # Step 6
+        # Detect baseline
+
+        # Step 7
+        # Detect peak
+
+        # Step 8
+        # Calculate FMD percentage
+
+        # Step 9
+        # Return analysis results
+
         pass
