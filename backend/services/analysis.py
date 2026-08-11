@@ -117,4 +117,4 @@ def find_minimum(signal, search_start=1000):
     return min_frame, min_value
 
 def calculate_fmd(baseline, peak):
-    return ((peak - baseline) / baseline) * 100
+    return float((peak - baseline) / baseline) * 100

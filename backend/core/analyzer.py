@@ -13,6 +13,11 @@ from backend.services.analysis import (
     calculate_fmd,
 )
 
+def clean_signal_for_json(signal):
+    return [
+        float(value) if np.isfinite(value) else None
+        for value in signal
+    ]
 
 class FMDAnalyzer:
 
@@ -54,6 +59,24 @@ class FMDAnalyzer:
             diameters_cm
         )
         filtered_signal = filtered["diameter"].to_numpy()
+        print("\n========== FILTER CHECK ==========")
+        print("Minimum:", np.nanmin(filtered_signal))
+        print("Maximum:", np.nanmax(filtered_signal))
+        print("NaN count:", np.isnan(filtered_signal).sum())
+        print("Inf count:", np.isinf(filtered_signal).sum())
+
+        extreme_indices = np.where(
+            np.abs(filtered_signal) > 10
+        )[0]
+
+        print("Extreme-value count:", len(extreme_indices))
+
+        if len(extreme_indices) > 0:
+            print("First extreme indices:", extreme_indices[:20])
+            print("Extreme values:", filtered_signal[extreme_indices[:20]])
+
+        print("==================================")
+        
         # Step 5
         # smooth the filtered signal
         smoothed = smooth_signal(filtered_signal)
@@ -76,12 +99,12 @@ class FMDAnalyzer:
         # Step 9
         # Return analysis results
         return {
-            "baseline": baseline,
-            "baseline_start": baseline_start,
-            "baseline_end": baseline_end,
-            "peak": peak_value,
-            "peak_frame": peak_frame,
-            "fmd_percentage": fmd_percentage,
-            "smoothed_signal": smoothed,
-            "filtered_signal": filtered_signal,
+            "baseline": float(baseline),
+            "baseline_start": int(baseline_start),
+            "baseline_end": int(baseline_end),
+            "peak": float(peak_value),
+            "peak_frame": int(peak_frame),
+            "fmd_percentage": float(fmd_percentage),
+            "smoothed_signal": clean_signal_for_json(smoothed),
+            "filtered_signal": clean_signal_for_json(filtered_signal),
         }

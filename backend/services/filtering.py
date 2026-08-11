@@ -3,15 +3,22 @@ import scipy as sp
 import pandas as pd
 
 def spline_interpolate_nan(array):
-
     nan_indices = np.isnan(array)
+
     valid_indices = np.arange(len(array))[~nan_indices]
     valid_values = array[~nan_indices]
-    
-    spline = sp.interpolate.UnivariateSpline(valid_indices, valid_values, s=0)
 
-    # Interpolate nan values using the fitted spline
-    array[nan_indices] = spline(np.flatnonzero(nan_indices))
+    # Not enough valid points for interpolation
+    if len(valid_values) < 4:
+        return array
+
+    # Use linear interpolation instead of an unstable spline
+    array[nan_indices] = np.interp(
+        np.flatnonzero(nan_indices),
+        valid_indices,
+        valid_values,
+    )
+
     return array
 
 def filter_diameter(diameter_series: np.ndarray, cutoff_frame=None, apply_median_filter=False):
