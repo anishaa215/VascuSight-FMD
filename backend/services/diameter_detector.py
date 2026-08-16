@@ -84,15 +84,21 @@ def calculate_all_diameters(capture: cv.VideoCapture, r):
 
     capture.set(cv.CAP_PROP_POS_FRAMES, 0)
 
-    diameters_pixel = np.empty(frame_count+1)
+    diameters_pixel = np.full(frame_count + 1, np.nan, dtype=float)
     index = 0
 
     ret, frame = capture.read()
 
-    while (ret):
-        diameters_pixel[index] = get_pixel_diameter_from_frame(frame, r)
-        print(f"Frame {index}/{frame_count}: {diameters_pixel[index]}")
-        ret, frame = capture.read()
+    while ret and index <= frame_count:
+        diameters_pixel[index] = get_pixel_diameter_from_frame(
+            frame,
+            r
+        )
+        print(
+            f"Frame {index}/{frame_count}: "
+            f"{diameters_pixel[index]}"
+        )
         index += 1
+        ret, frame = capture.read()
 
     return diameters_pixel
