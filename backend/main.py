@@ -1,4 +1,5 @@
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, Form
+from fastapi.middleware.cors import CORSMiddleware
 import shutil
 import os
 
@@ -10,6 +11,13 @@ app = FastAPI(
     version="1.0.0",
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def root():
@@ -25,7 +33,13 @@ def health_check():
     }
 
 @app.post("/analyze")
-async def analyze_video(file: UploadFile = File(...)):
+async def analyze_video(
+    file: UploadFile = File(...), 
+    roi_x: int = Form(...), 
+    roi_y: int = Form(...), 
+    roi_width: int = Form(...), 
+    roi_height: int = Form(...),
+):
     upload_dir = "temp_uploads"
     os.makedirs(upload_dir, exist_ok=True)
 
@@ -36,7 +50,12 @@ async def analyze_video(file: UploadFile = File(...)):
 
     # These will eventually come from the application's
     # ROI/calibration workflow.
-    roi = (400, 210, 114, 56)
+    roi = (
+        roi_x,
+        roi_y,
+        roi_width,
+        roi_height
+    )
     px_to_cm = 0.011049723756906077
 
     analyzer = FMDAnalyzer()

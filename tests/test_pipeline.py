@@ -1,30 +1,34 @@
+
+from pathlib import Path
+
+import pytest
+
 from backend.core.analyzer import FMDAnalyzer
 
 
-video_path = "test_data/Demo_FMD.mov"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+VIDEO_PATH = PROJECT_ROOT / "test_data" / "Demo_FMD.mov"
 
-roi = (400, 210, 114, 56)
+ROI = (400, 210, 114, 56)
+PX_TO_CM = 0.011049723756906077
 
-px_to_cm = 0.011049723756906077
 
-
-analyzer = FMDAnalyzer()
-
-result = analyzer.process_video(
-    video_path=video_path,
-    roi=roi,
-    px_to_cm=px_to_cm,
+@pytest.mark.skipif(
+    not VIDEO_PATH.exists(),
+    reason="Test ultrasound video is not available",
 )
+def test_fmd_analysis_returns_valid_results():
+    analyzer = FMDAnalyzer()
 
-print("\n========== FMD RESULT ==========")
+    result = analyzer.process_video(
+        video_path=str(VIDEO_PATH),
+        roi=ROI,
+        px_to_cm=PX_TO_CM,
+    )
 
-print(f"Baseline     : {result['baseline']:.4f} cm")
-print(
-    f"Baseline     : frames "
-    f"{result['baseline_start']} - {result['baseline_end']}"
-)
-print(f"Peak         : {result['peak']:.4f} cm")
-print(f"Peak frame   : {result['peak_frame']}")
-print(f"FMD          : {result['fmd_percentage']:.2f}%")
-
-print("================================")
+    assert result is not None
+    assert result["baseline"] > 0
+    assert result["peak"] > 0
+    assert result["fmd_percentage"] is not None
+    assert result["baseline_start"] <= result["baseline_end"]
+    assert result["peak_frame"] >= 0

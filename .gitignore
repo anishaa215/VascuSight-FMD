@@ -218,3 +218,23 @@ __marimo__/
 .streamlit/secrets.toml
 
 test_data/
+
+
+# VascuSight generated files
+temp_uploads/
+*.mov
+*.mp4
+*.avi
+*.npy
+
+# Local environment and secrets
+.env.*
+!.env.example
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Uploaded videos and temporary analysis files
+temp_uploads/
